@@ -1,0 +1,10 @@
+﻿# 模型文件太大，不提交
+XTTS-v2/
+# 输出音频
+output*.wav
+test/output.wav
+# pip 缓存
+pip_download/
+pip_cache/
+conda_*/
+__pycache__/
