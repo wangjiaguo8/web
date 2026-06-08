@@ -10,9 +10,16 @@ build/
 node_modules/
 dist/
 
+# Java / Maven
+backend/target/
+*.class
+*.jar
+*.war
+
 # IDE
 .vscode/
 .idea/
+*.iml
 
 # OS
 .DS_Store
@@ -21,3 +28,9 @@ Thumbs.db
 # Environment
 .env
 .env.local
+
+# Uploads
+backend/uploads/
+
+# Logs
+*.log
