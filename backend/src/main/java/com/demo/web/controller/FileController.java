@@ -28,9 +28,10 @@ public class FileController {
 
     @PostMapping("/upload")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<ApiResponse> upload(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<ApiResponse> upload(@RequestParam("file") MultipartFile file,
+                                              @RequestParam(defaultValue = "true") boolean shared) {
         try {
-            FileRecord record = fileService.upload(file);
+            FileRecord record = fileService.upload(file, shared);
             return ResponseEntity.ok(ApiResponse.ok("上传成功", record));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
@@ -61,6 +62,61 @@ public class FileController {
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encoded)
+                    .body(resource);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+        }
+    }
+
+    @PostMapping("/batch/delete")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse> deleteBatch(@RequestBody java.util.Map<String, java.util.List<Long>> body) {
+        java.util.List<Long> ids = body.get("ids");
+        if (ids == null || ids.isEmpty()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("请选择要删除的文件"));
+        }
+        for (Long id : ids) {
+            try { fileService.deleteFile(id); } catch (Exception ignored) {}
+        }
+        return ResponseEntity.ok(ApiResponse.ok("批量删除成功，共 " + ids.size() + " 个"));
+    }
+
+    @PostMapping("/batch/download")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> downloadBatch(@RequestBody java.util.Map<String, java.util.List<Long>> body) {
+        try {
+            java.util.List<Long> ids = body.get("ids");
+            if (ids == null || ids.isEmpty()) {
+                return ResponseEntity.badRequest().body(ApiResponse.error("请选择要下载的文件"));
+            }
+
+            java.io.File zipFile = java.io.File.createTempFile("download_", ".zip");
+            java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(zipFile));
+
+            byte[] buffer = new byte[8192];
+            for (Long id : ids) {
+                try {
+                    FileRecord record = fileService.getFile(id);
+                    Path filePath = fileService.getFilePath(record);
+                    java.io.File file = filePath.toFile();
+                    if (!file.exists()) continue;
+
+                    zos.putNextEntry(new java.util.zip.ZipEntry(record.getOriginalName()));
+                    java.io.FileInputStream fis = new java.io.FileInputStream(file);
+                    int len;
+                    while ((len = fis.read(buffer)) > 0) {
+                        zos.write(buffer, 0, len);
+                    }
+                    fis.close();
+                    zos.closeEntry();
+                } catch (Exception ignored) {}
+            }
+            zos.close();
+
+            var resource = new org.springframework.core.io.FileSystemResource(zipFile);
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''batch-download.zip")
                     .body(resource);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));

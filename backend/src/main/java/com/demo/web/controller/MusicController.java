@@ -3,6 +3,7 @@ package com.demo.web.controller;
 import com.demo.web.dto.ApiResponse;
 import com.demo.web.model.Music;
 import com.demo.web.service.MusicService;
+import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -68,6 +69,13 @@ public class MusicController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
+    }
+
+    @PostMapping("/batch")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse> deleteBatch(@RequestBody java.util.Map<String, java.util.List<Long>> body) {
+        musicService.deleteBatch(body.get("ids"));
+        return ResponseEntity.ok(ApiResponse.ok("批量删除成功"));
     }
 
     @DeleteMapping("/{id}")

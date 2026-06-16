@@ -2,6 +2,7 @@ package com.demo.web.controller;
 
 import com.demo.web.dto.ApiResponse;
 import com.demo.web.dto.AuthResponse;
+import com.demo.web.dto.ChangePasswordRequest;
 import com.demo.web.dto.LoginRequest;
 import com.demo.web.dto.RegisterRequest;
 import com.demo.web.model.User;
@@ -31,6 +32,14 @@ public class AuthController {
     public ResponseEntity<ApiResponse> login(@Valid @RequestBody LoginRequest req) {
         AuthResponse res = userService.login(req);
         return ResponseEntity.ok(ApiResponse.ok("登录成功", res));
+    }
+
+    @PutMapping("/change-password")
+    public ResponseEntity<ApiResponse> changePassword(@Valid @RequestBody ChangePasswordRequest req) {
+        var up = SecurityUtils.getCurrentUser();
+        if (up == null) return ResponseEntity.ok(ApiResponse.error("未登录"));
+        userService.changePassword(up.userId(), req.getOldPassword(), req.getNewPassword());
+        return ResponseEntity.ok(ApiResponse.ok("密码修改成功"));
     }
 
     @GetMapping("/me")

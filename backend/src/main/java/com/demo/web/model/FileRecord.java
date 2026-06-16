@@ -23,6 +23,9 @@ public class FileRecord {
     @Column(name = "file_size")
     private Long fileSize;
 
+    @Column(name = "is_shared")
+    private Boolean shared = true;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -41,6 +44,8 @@ public class FileRecord {
     public void setFileType(String fileType) { this.fileType = fileType; }
     public Long getFileSize() { return fileSize; }
     public void setFileSize(Long fileSize) { this.fileSize = fileSize; }
+    public Boolean getShared() { return shared; }
+    public void setShared(Boolean shared) { this.shared = shared; }
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
     public LocalDateTime getCreatedAt() { return createdAt; }

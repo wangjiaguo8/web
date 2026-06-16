@@ -34,3 +34,5 @@ backend/uploads/
 
 # Logs
 *.log
+
+backend/backend/uploads/

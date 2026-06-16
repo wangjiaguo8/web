@@ -1,5 +1,6 @@
 package com.demo.web.service;
 
+import com.demo.web.dto.AdminResetPasswordRequest;
 import com.demo.web.dto.AuthResponse;
 import com.demo.web.dto.LoginRequest;
 import com.demo.web.dto.RegisterRequest;
@@ -55,6 +56,21 @@ public class UserService {
 
     public List<User> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    public void changePassword(Long userId, String oldPassword, String newPassword) {
+        User user = getUserById(userId);
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new RuntimeException("原密码错误");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+    public void adminResetPassword(Long userId, String newPassword) {
+        User user = getUserById(userId);
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
     }
 
     public void deleteUser(Long id) {

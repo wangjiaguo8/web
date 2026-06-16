@@ -1,4 +1,4 @@
-server:
+﻿server:
   port: 8080
 
 spring:
@@ -25,7 +25,11 @@ app:
     secret: YTkzNTdmYzE0YjI3ODkwMTJjNTY3ODkwYWJjZGVmMDEyMzQ1Njc4OTBhYmNkZWYwMTIzNDU2Nzg5MGFiY2RlZg==
     expiration-ms: 86400000
   upload:
-    dir: /backend/uploads
+    dir: ./backend/uploads
+  ai:
+    api-key: ""
+    api-url: "https://api.openai.com/v1/chat/completions"
+    model: "gpt-3.5-turbo"
 
   jackson:
     serialization:

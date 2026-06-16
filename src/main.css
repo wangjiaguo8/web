@@ -1,9 +1,32 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  word-break: break-word;
+}
+
+/* Prevent overflow on all children in mobile */
+#app {
+  overflow-x: hidden;
+  min-height: 100dvh;
+}
+
+/* Better touch targets on mobile */
+@media (max-width: 767px) {
+  button, a, input, select, textarea {
+    font-size: 16px !important;
+  }
 }

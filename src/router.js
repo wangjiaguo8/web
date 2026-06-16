@@ -1,10 +1,11 @@
-import { createRouter, createWebHistory } from 'vue-router'
+﻿import { createRouter, createWebHistory } from 'vue-router'
 import Home from './views/Home.vue'
 import Login from './views/Login.vue'
 import Files from './views/Files.vue'
 import Music from './views/Music.vue'
 import Docs from './views/Docs.vue'
 import Admin from './views/Admin.vue'
+import Chat from './views/Chat.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -13,6 +14,7 @@ const routes = [
   { path: '/music', name: 'Music', component: Music },
   { path: '/docs', name: 'Docs', component: Docs, meta: { requiresAuth: true } },
   { path: '/admin', name: 'Admin', component: Admin, meta: { requiresAuth: true, requiresAdmin: true } },
+  { path: '/chat', name: 'Chat', component: Chat, meta: { requiresAuth: true } },
 ]
 
 const router = createRouter({

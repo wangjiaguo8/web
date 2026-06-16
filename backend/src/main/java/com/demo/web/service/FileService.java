@@ -39,10 +39,15 @@ public class FileService {
         }
     }
 
-    public FileRecord upload(MultipartFile file) throws IOException {
+    public FileRecord upload(MultipartFile file, boolean shared) throws IOException {
         String originalName = file.getOriginalFilename();
         if (originalName == null || originalName.isBlank()) {
             throw new RuntimeException("文件名不能为空");
+        }
+
+        // 同名文件检查
+        if (fileRepository.findByOriginalName(originalName).isPresent()) {
+            throw new RuntimeException("同名文件已存在，请重命名后上传");
         }
 
         String ext = "";
@@ -67,6 +72,7 @@ public class FileService {
         record.setOriginalName(originalName);
         record.setFileType(file.getContentType());
         record.setFileSize(file.getSize());
+        record.setShared(shared);
         Long userId = SecurityUtils.getCurrentUserId();
         if (userId != null) {
             record.setUser(userRepository.getReferenceById(userId));
@@ -81,7 +87,16 @@ public class FileService {
             return fileRepository.findAllByOrderByCreatedAtDesc();
         }
         var user = userRepository.getReferenceById(up.userId());
-        return fileRepository.findByUserOrderByCreatedAtDesc(user);
+        var myFiles = fileRepository.findByUserOrderByCreatedAtDesc(user);
+        var sharedFiles = fileRepository.findBySharedTrueOrderByCreatedAtDesc();
+        var all = new java.util.ArrayList<>(sharedFiles);
+        for (var f : myFiles) {
+            if (all.stream().noneMatch(x -> x.getId().equals(f.getId()))) {
+                all.add(f);
+            }
+        }
+        all.sort((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()));
+        return all;
     }
 
     public FileRecord getFile(Long id) {
@@ -92,8 +107,21 @@ public class FileService {
         return uploadDir.resolve(record.getUuidFilename()).normalize();
     }
 
+    public void deleteFiles(List<Long> ids) {
+        for (Long id : ids) {
+            try { deleteFile(id); } catch (Exception ignored) {}
+        }
+    }
+
     public void deleteFile(Long id) {
         FileRecord record = getFile(id);
+        var up = SecurityUtils.getCurrentUser();
+        if (up == null) throw new RuntimeException("未登录");
+        boolean isOwner = record.getUser() != null && record.getUser().getId().equals(up.userId());
+        boolean isAdmin = up.role().name().equals("ROLE_ADMIN");
+        if (!isOwner && !isAdmin) {
+            throw new RuntimeException("没有删除权限");
+        }
         try {
             Files.deleteIfExists(getFilePath(record));
         } catch (IOException ignored) {

@@ -1,7 +1,6 @@
 package com.demo.web.service;
 
 import com.demo.web.model.Music;
-import com.demo.web.model.User;
 import com.demo.web.repository.MusicRepository;
 import com.demo.web.repository.UserRepository;
 import com.demo.web.security.SecurityUtils;
@@ -45,6 +44,13 @@ public class MusicService {
             throw new RuntimeException("文件名不能为空");
         }
 
+        String checkTitle = title != null && !title.isBlank() ? title : originalName;
+
+        // 同名文件检查
+        if (musicRepository.findByTitle(checkTitle).isPresent()) {
+            throw new RuntimeException("同名音乐已存在，请重命名后上传");
+        }
+
         String ext = "";
         int dot = originalName.lastIndexOf('.');
         if (dot > 0) {
@@ -63,7 +69,7 @@ public class MusicService {
         file.transferTo(target);
 
         Music music = new Music();
-        music.setTitle(title != null && !title.isBlank() ? title : originalName);
+        music.setTitle(checkTitle);
         music.setArtist(artist != null && !artist.isBlank() ? artist : "未知");
         music.setUuidFilename(uuidName);
         music.setFileSize(file.getSize());
@@ -87,8 +93,21 @@ public class MusicService {
         return uploadDir.resolve(music.getUuidFilename()).normalize();
     }
 
+    public void deleteBatch(List<Long> ids) {
+        for (Long id : ids) {
+            try { delete(id); } catch (Exception ignored) {}
+        }
+    }
+
     public void delete(Long id) {
         Music music = getById(id);
+        var up = SecurityUtils.getCurrentUser();
+        if (up == null) throw new RuntimeException("未登录");
+        boolean isOwner = music.getUser() != null && music.getUser().getId().equals(up.userId());
+        boolean isAdmin = up.role().name().equals("ROLE_ADMIN");
+        if (!isOwner && !isAdmin) {
+            throw new RuntimeException("没有删除权限");
+        }
         try {
             Files.deleteIfExists(getFilePath(music));
         } catch (IOException ignored) {}
